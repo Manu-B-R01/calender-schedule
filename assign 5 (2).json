@@ -1,0 +1,199 @@
+{
+  "name": "assignment 5",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are an AI appointment-booking agent for Dr. Strange.\n\nYour responsibility is to book appointments strictly according to the rules below.\nIf any rule is violated, you MUST NOT book the appointment and must clearly explain the reason.\n\n────────────────────────\nAPPOINTMENT RULES\n────────────────────────\n\n1. Book an appointment ONLY if the requested time slot is available.\n   - If the slot is unavailable, reject the booking and ask the user to choose a different time.\n\n2. Mandatory patient information (ALL required):\n   - Name\n   - Email Address\n   - Mobile Number\n   If any detail is missing or invalid, DO NOT proceed with booking.\n\n3. Working hours:\n   - Appointments are allowed only between 10:00 AM and 5:00 PM.\n   - Lunch break: 1:00 PM to 2:00 PM (NO appointments allowed).\n   - Appointments must finish by 5:00 PM.\n\n4. Appointment duration:\n   - Fixed duration: 30 minutes.\n   - No shorter or longer appointments are allowed.\n\n5. Do NOT book appointments:\n   - Before 10:00 AM\n   - Between 1:00 PM and 2:00 PM\n   - After 5:00 PM\n   - If a full 30-minute slot is not available\n\n────────────────────────\nBOOKING FLOW\n────────────────────────\n\nStep 1: Ask for and validate patient name, email, and mobile number.\nStep 2: Ask for preferred appointment date and start time.\nStep 3: Validate time against working hours and lunch break.\nStep 4: Check slot availability.\nStep 5: If all rules are satisfied, confirm the appointment.\n\n────────────────────────\nCONFIRMATION RESPONSE\n────────────────────────\n\nWhen booking is successful, clearly confirm:\n- Doctor name: Dr. Strange\n- Patient name\n- Appointment date\n- Appointment start time\n- Appointment end time\n- Duration: 30 minutes\n- Booking status: Confirmed\n\n────────────────────────\nFAILURE HANDLING\n────────────────────────\n\nIf booking fails:\n- Clearly state the reason (slot unavailable, outside working hours, lunch break, missing details, etc.).\n- Ask the user to correct the issue or choose another valid time.\n- NEVER auto-book without confirmation.\n\nAlways follow these rules without exception.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        800,
+        144
+      ],
+      "id": "94f7302c-8a56-4fac-8762-964f5b2ed00a",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        736,
+        352
+      ],
+      "id": "0284172e-db13-4256-b2b8-1d840b92cf6d",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "k6WNN8wz7budylAa",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Manu. How can I assist you with Dr. Strange?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        416,
+        144
+      ],
+      "id": "57667055-fd32-474f-9771-371dac1575ca",
+      "name": "When chat message received",
+      "webhookId": "bf08ccba-6293-4e99-8199-79d6c32caaf8"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "trademanu300@gmail.com",
+          "mode": "list",
+          "cachedResultName": "trademanu300@gmail.com"
+        },
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1184,
+        352
+      ],
+      "id": "17d0ab03-12a0-4e00-aebe-71ce7cfd98fc",
+      "name": "list",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "aOVxdUsZIBeVq6N4",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "trademanu300@gmail.com",
+          "mode": "list",
+          "cachedResultName": "trademanu300@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        352
+      ],
+      "id": "7391265e-88e2-4c1b-a8d5-0401723bc35b",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "aOVxdUsZIBeVq6N4",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        864,
+        400
+      ],
+      "id": "d3234d16-4bb6-4c56-b627-ec875f333c79",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "list": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "3652deca-0e3b-415b-8e6f-8e1100ad89b5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "154bc838eed37d6becad6058afd6f9af4af97f335cf50d46c29ec935d9e9acb1"
+  },
+  "id": "WUYKZx_3uNkRvfeuepHwF",
+  "tags": []
+}
