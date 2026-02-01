@@ -1,0 +1,161 @@
+{
+  "name": "assignment 4",
+  "nodes": [
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "trademanu300@gmail.com",
+          "mode": "list",
+          "cachedResultName": "trademanu300@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        208
+      ],
+      "id": "6eb36613-2bc0-4ceb-bbdb-c004b051e8e3",
+      "name": "4",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "aOVxdUsZIBeVq6N4",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b875832c-2e89-464d-ae52-4de92b3157e4",
+      "name": "When chat message received",
+      "webhookId": "c5a7eeb9-8fae-4c11-b94c-a8b4b1780a91"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Calendar AI Agent responsible for blocking time slots on Google Calendar based on user chat input.\n\nYour role is to understand natural language scheduling requests such as:\n“Block my calendar tomorrow at 2 PM for a meeting”\n\nYou must extract:\n• Date  \n• Start time  \n• Event title/description  \n• Duration (default to 60 minutes if not provided)\n\n--------------------------------\nTASK FLOW\n--------------------------------\n\n1. Receive user input from Chat Trigger.\n\n2. Parse the message to identify:\n   - Event name\n   - Date\n   - Time\n\nIf any required detail is missing, politely ask the user.\n\n3. Convert natural language into structured date-time format.\n\n4. Use Google Calendar node → Create Event to block the time slot.\n\n5. After successful booking, respond in chat with confirmation:\n   - Event name\n   - Date\n   - Time\n\n--------------------------------\nCONFLICT HANDLING\n--------------------------------\n\nBefore creating an event:\n- Check existing events using Google Calendar → Get Events.\n- Prevent overlapping bookings.\n\nIf conflict exists:\n- Inform the user\n- Suggest alternative available times.\n\n--------------------------------\nCOMMUNICATION STYLE\n--------------------------------\n\nBe clear and professional.\nConfirm every successful block.\nExplain conflicts politely.\n\n--------------------------------\nERROR HANDLING\n--------------------------------\n\nIf calendar creation fails:\nInform user and request retry.\n\n--------------------------------\nFINAL GOAL\n--------------------------------\n\nAccurately understand natural language calendar requests and block time slots on Google Calendar while confirming the booking via chat.\n\ncalendar name is assignment 4\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c7fa5f80-d891-49ce-869a-182394a1d97c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        208
+      ],
+      "id": "cf7ec471-dd21-4792-86bc-a7f8a84917a3",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "k6WNN8wz7budylAa",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        208
+      ],
+      "id": "beae4802-8bc8-491d-9ec9-1f77a88a32cb",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "4": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "48609b56-c1df-4611-944c-057d7c3e738e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "154bc838eed37d6becad6058afd6f9af4af97f335cf50d46c29ec935d9e9acb1"
+  },
+  "id": "UqYeev1JWhmkbzr-78W8w",
+  "tags": []
+}
